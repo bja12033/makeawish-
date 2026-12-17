@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>돌쌓고소원빌어요</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="wishsite">
+<main id="game" aria-label="설렘이 머무는 곳 — 침실 실험판">
+  <canvas id="scene" width="480" height="270" aria-label="겨울 아침, 할머니의 침실" tabindex="0"></canvas>
+  <canvas id="fpArt" width="480" height="270" hidden aria-hidden="true"></canvas>
+  <div id="glow" aria-hidden="true"></div>
+  <header>
+    <div class="title"><span>설렘이 머무는 곳 · 실험판</span><h1>침실</h1></div>
+    <button class="help" id="help" type="button" aria-haspopup="dialog">조작 안내</button>
+  </header>
+  <div class="world-labels" id="labels" aria-label="둘러볼 곳"></div>
+  <p id="hint" class="hint" hidden></p>
+  <section id="moment" class="moment" aria-live="polite" hidden>
+    <span id="moment-title"></span><p id="moment-copy"></p>
+    <button type="button" id="again" hidden>처음부터 다시</button>
+    <i id="more" aria-hidden="true">▼</i>
+    <button type="button" id="dismiss" aria-label="이야기 닫기">×</button>
+  </section>
+  <section id="outfit" hidden aria-label="옷걸이">
+    <div class="outfit-board">
+      <p class="outfit-title">옷걸이 · 오늘 입을 옷을 골라요</p>
+      <div class="outfit-rail"></div>
+      <div class="outfit-row">
+        <button type="button" class="garment" data-id="blouse"><canvas width="120" height="140"></canvas><span>꽃무늬 블라우스</span></button>
+        <button type="button" class="garment" data-id="cardigan"><canvas width="120" height="140"></canvas><span>초록색 카디건</span></button>
+        <button type="button" class="garment" data-id="coat"><canvas width="120" height="140"></canvas><span>베이지색 코트</span></button>
+      </div>
+      <div class="outfit-note" id="outfit-note" hidden>
+        <p id="outfit-text"></p>
+        <div><button type="button" id="outfit-pick">선택</button><button type="button" id="outfit-hold">보류</button></div>
+      </div>
+      <button type="button" id="outfit-close">돌아가기</button>
+    </div>
+  </section>
+  <div id="wish" hidden><p>소원을 입력하세요</p><input id="wishText" type="text" maxlength="100" autocomplete="off" placeholder="마음속 소원을 적어요"><input id="wishHp" tabindex="-1" aria-hidden="true" autocomplete="off"><button type="button" id="wishOk">빌기</button><p id="wishNote"></p></div>
+  <div id="blessing" hidden>♣︎ 모두모두 행복㈛パㅔ요 ♣︎</div>
+  <div id="wishEnd" hidden><button type="button" id="wishAgain">돌 다시 쌓기</button></div>
+  <button type="button" id="fast" hidden>4배속 ▶▶</button>
+  <div id="fade" aria-hidden="true"></div>
+  <section id="guide" aria-labelledby="guide-title">
+    <div class="guide-card">
+      <p class="guide-kicker">설렘이 머무는 곳</p>
+      <h2 id="guide-title">어르신의 설렘을 담은 게임</h2>
+      <p>이 게임은 어르신들의 설렘을 담은 게임입니다.</p>
+      <p>저는 아직 많은 경험을 겪지 못했지만, 비슷한 경험을 했을 때 느껴지는 설렘들이 무던해지고 익숙해지는 경험을 한 적이 많습니다. 이런 생각을 하던 중 ‘그러면 어르신들은 이런 수많은 상황을 겪으시고 언제, 어떻게 설렘을 느끼고 계실까?’ 하는 의문이 떠올랐습니다. 이런 작은 의문에서 시작해 이 게임을 제작하게 되었습니다.</p>
+      <div class="guide-book">
+        <strong>감정도감이란?</strong>
+        <p>일상 속에서 발견한 설렘을 모아 두는 도감입니다. 어르신이 하루를 보내며 마음이 움직이는 순간을 만나면, 그 설렘이 감정도감에 하나씩 기록됩니다.</p>
+      </div>
+      <button type="button" id="start">시작하기</button>
+      <small>방향키 · WASD로 걷고, E나 클릭으로 살펴봐요</small>
+    </div>
+  </section>
+  <div id="veil"><p id="veil-text"></p><small id="veil-skip">Enter · 눌러서 건너뛰기</small></div>
+  <dialog id="controls">
+    <h2>침실 걷기</h2>
+    <p><strong>방향키 또는 WASD</strong>로 걸어요. 바닥을 누르면 그곳으로 걸어가요.</p>
+    <p>가까이 가면 사물 이름이 은은하게 떠요. <strong>E</strong>(또는 Enter · Space)나 눌러서 살펴보고, 대화는 같은 키로 넘겨요.</p>
+    <form method="dialog"><button>방으로 돌아가기</button></form>
+  </dialog>
+  <p id="fallback" class="fallback" hidden>이 화면을 그리려면 브라우저의 WebGL을 사용할 수 있어야 해요.</p>
+</main>
+<script>
+/* 소원을 받을 주소(Google Apps Script 웹 앱 주소)를 따옴표 안에 붙여 넣으세요. 만드는 방법은 SETUP.md에 있어요.
+   비워 두면 소원이 어디로도 보내지지 않아요(연습용). */
+window.WISH_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxeN-KVyxuVN7flkUzcc_ukdkgjnfqZzDRtuc0J8M4rCQgiPtb1b2Rv8hmKJ-e9RZOQ/exec';
+</script>
+<script defer src="game.js"></script>
+</body></html>
